@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mausam — Weather App</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Outfit', sans-serif;
+  background: #060b18;
+  color: #f0f2ff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 20px 80px;
+}
+h1 {
+  font-size: 3rem;
+  font-weight: 900;
+  letter-spacing: -2px;
+  background: linear-gradient(135deg, #fff, #5b8fff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+  text-align: center;
+}
+.tagline { color: rgba(200,208,255,0.5); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 40px; text-align: center; }
+input {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  color: #f0f2ff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  padding: 14px 18px;
+  outline: none;
+  margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+input:focus { border-color: #5b8fff; }
+input::placeholder { color: rgba(200,208,255,0.3); }
+button {
+  width: 100%;
+  max-width: 520px;
+  background: linear-gradient(135deg, #5b8fff, #3a70f0);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 14px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s;
+  margin-bottom: 28px;
+}
+button:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(91,143,255,0.4); }
+button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.error {
+  background: rgba(255,94,125,0.1);
+  border: 1px solid rgba(255,94,125,0.3);
+  border-radius: 12px;
+  padding: 12px 18px;
+  color: #ff8fab;
+  font-size: 0.88rem;
+  margin-bottom: 20px;
+  width: 100%;
+  max-width: 520px;
+  display: none;
+}
+.error.show { display: block; }
+.loader { display: none; color: rgba(200,208,255,0.5); font-size: 0.9rem; margin-bottom: 20px; }
+.loader.show { display: block; }
+.card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px;
+  padding: 32px;
+  width: 100%;
+  max-width: 520px;
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+.card.show { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.city-name { font-size: 1.8rem; font-weight: 700; letter-spacing: -1px; }
+.local-time { color: rgba(200,208,255,0.5); font-size: 0.8rem; margin-bottom: 20px; margin-top: 4px; }
+.temp { font-size: 5rem; font-weight: 900; letter-spacing: -4px; line-height: 1; }
+.condition { color: rgba(200,208,255,0.6); font-style: italic; margin-bottom: 24px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+.stat {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 16px;
+}
+.stat-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; color: rgba(200,208,255,0.45); margin-bottom: 6px; }
+.stat-value { font-size: 1.4rem; font-weight: 700; }
+.feels {
+  background: rgba(91,143,255,0.08);
+  border: 1px solid rgba(91,143,255,0.2);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+.feels span:last-child { font-size: 1.8rem; font-weight: 900; color: #5b8fff; }
+</style>
+</head>
+<body>
+
+<h1>⛅ Mausam</h1>
+<p class="tagline">Real-time weather, anywhere</p>
+
+<!-- Step 1: Apna API key yahan paste karo -->
+<input type="password" id="apiKey" placeholder="WeatherAPI key paste karo (weatherapi.com se free milega)"/>
+
+<!-- Step 2: City ka naam likho -->
+<input type="text" id="cityInput" placeholder="City likho… e.g. Delhi, Mumbai, London"/>
+
+<button id="btn" onclick="getWeather()">Search Weather</button>
+
+<div class="error" id="error"></div>
+<div class="loader" id="loader">🔄 Fetching weather...</div>
+
+<div class="card" id="card">
+  <div class="city-name" id="cityName"></div>
+  <div class="local-time" id="localTime"></div>
+  <div class="temp" id="temp"></div>
+  <div class="condition" id="condition"></div>
+  <div class="grid">
+    <div class="stat"><div class="stat-label">💧 Humidity</div><div class="stat-value" id="humidity"></div></div>
+    <div class="stat"><div class="stat-label">💨 Wind</div><div class="stat-value" id="wind"></div></div>
+    <div class="stat"><div class="stat-label">🌡️ Pressure</div><div class="stat-value" id="pressure"></div></div>
+    <div class="stat"><div class="stat-label">☀️ UV Index</div><div class="stat-value" id="uv"></div></div>
+    <div class="stat"><div class="stat-label">👁️ Visibility</div><div class="stat-value" id="vis"></div></div>
+    <div class="stat"><div class="stat-label">🌧️ Precipitation</div><div class="stat-value" id="precip"></div></div>
+  </div>
+  <div class="feels">
+    <span>🌡️ Feels Like</span>
+    <span id="feels"></span>
+  </div>
+</div>
+
+<script>
+document.getElementById('cityInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') getWeather();
+});
+
+async function getWeather() {
+  const key  = document.getElementById('apiKey').value.trim();
+  const city = document.getElementById('cityInput').value.trim();
+  const err  = document.getElementById('error');
+  const card = document.getElementById('card');
+  const loader = document.getElementById('loader');
+  const btn  = document.getElementById('btn');
+
+  err.classList.remove('show');
+  card.classList.remove('show');
+
+  if (!key)  { err.textContent = '⚠️ API key daalo pehle!'; err.classList.add('show'); return; }
+  if (!city) { err.textContent = '⚠️ City ka naam likho!';  err.classList.add('show'); return; }
+
+  btn.disabled = true;
+  btn.textContent = '...';
+  loader.classList.add('show');
+
+  try {
+    const res  = await fetch(`https://api.weatherapi.com/v1/current.json?key=${key}&q=${city}&aqi=yes`);
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      err.textContent = '❌ ' + (data.error?.message || 'City nahi mila!');
+      err.classList.add('show');
+      return;
+    }
+
+    const l = data.location;
+    const c = data.current;
+
+    document.getElementById('cityName').textContent   = l.name + ', ' + l.country;
+    document.getElementById('localTime').textContent  = '🕐 ' + l.localtime;
+    document.getElementById('temp').textContent       = Math.round(c.temp_c) + '°C';
+    document.getElementById('condition').textContent  = c.condition.text;
+    document.getElementById('humidity').textContent   = c.humidity + '%';
+    document.getElementById('wind').textContent       = c.wind_kph + ' km/h';
+    document.getElementById('pressure').textContent   = c.pressure_mb + ' hPa';
+    document.getElementById('uv').textContent         = c.uv;
+    document.getElementById('vis').textContent        = c.vis_km + ' km';
+    document.getElementById('precip').textContent     = c.precip_mm + ' mm';
+    document.getElementById('feels').textContent      = Math.round(c.feelslike_c) + '°C';
+
+    card.classList.add('show');
+  } catch (e) {
+    err.textContent = '🌐 Network error!';
+    err.classList.add('show');
+  } finally {
+    loader.classList.remove('show');
+    btn.disabled = false;
+    btn.textContent = 'Search Weather';
+  }
+}
+</script>
+</body>
+</html>
